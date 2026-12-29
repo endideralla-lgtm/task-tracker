@@ -331,7 +331,7 @@
             tasks.forEach(task => {
                 const nextStatus = getNextStatus(task.status);
                 const nextBtn = nextStatus
-                    ? 'Move to ' + nextStatus + ''
+                    ? `<button type="button" onclick="changeStatus(${task.id}, '${nextStatus}')">Move to ${nextStatus}</button>`
                     : '';
                 const row = document.createElement('tr');
                 if (task.overdue) {
@@ -341,16 +341,16 @@
                     ? (task.overdue ? task.dueDate + ' (OVERDUE)' : task.dueDate)
                     : '-';
                 row.innerHTML =
-                    '' + task.id + '' +
-                    '' + escapeHtml(task.title) + '' +
-                    '' + task.priority + '' +
-                    '' + dueText + '' +
-                    '' + task.status + '' +
-                    '' +
-                    'Comments' +
+                    '<td>' + task.id + '</td>' +
+                    '<td>' + escapeHtml(task.title) + '</td>' +
+                    '<td>' + task.priority + '</td>' +
+                    '<td>' + dueText + '</td>' +
+                    '<td>' + task.status + '</td>' +
+                    '<td class="actions">' +
+                    `<button type="button" onclick="openTaskDetail(${task.id})">Comments</button>` +
                     nextBtn +
-                    'Delete' +
-                    '';
+                    `<button type="button" onclick="deleteTask(${task.id})">Delete</button>` +
+                    '</td>';
                 tbody.appendChild(row);
             });
             const displayPage = pageData.totalPages === 0 ? 0 : pageData.page + 1;
@@ -390,11 +390,12 @@
                 const div = document.createElement('div');
                 div.className = 'comment-item';
                 div.innerHTML =
-                    '' + escapeHtml(c.authorUsername) + ' · ' +
-                    new Date(c.createdAt).toLocaleString() + '' +
-                    '' + escapeHtml(c.content) + '';
+                    '<div class="comment-meta">' + escapeHtml(c.authorUsername) + ' · ' +
+                    new Date(c.createdAt).toLocaleString() + '</div>' +
+                    '<div>' + escapeHtml(c.content) + '</div>';
                 list.appendChild(div);
             });
+
         }
         document.getElementById('comment-form').addEventListener('submit', async (e) => {
             e.preventDefault();
