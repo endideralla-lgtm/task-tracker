@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "Task Tracker API",
+    "schema": "https://getpostman.com"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "alice", "type": "string" },
+      { "key": "password", "value": "password123", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Get Current User",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/tasks/me"
+      }
+    },
+    {
+      "name": "Get Tasks (Search, Filter, Sort, Page)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/tasks?page=0&size=10&sort=createdAt,desc"
+      }
+    },
+    {
+      "name": "Get Task By ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/tasks/1"
+      }
+    },
+    {
+      "name": "Create Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Finalize Docker deployment\",\n  \"description\": \"Verify PostgreSQL and Flyway migrations\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2027-01-15\",\n  \"status\": \"TODO\"\n}"
+        },
+        "url": "http://localhost:8080/api/tasks"
+      }
+    },
+    {
+      "name": "Update Task",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Task Title\",\n  \"description\": \"Updated details\",\n  \"priority\": \"MEDIUM\",\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "http://localhost:8080/api/tasks/1"
+      }
+    },
+    {
+      "name": "Change Task Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DONE\"\n}"
+        },
+        "url": "http://localhost:8080/api/tasks/1/status"
+      }
+    },
+    {
+      "name": "Get Task Comments",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/tasks/1/comments"
+      }
+    },
+    {
+      "name": "Add Task Comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Verified on PostgreSQL container!\"\n}"
+        },
+        "url": "http://localhost:8080/api/tasks/1/comments"
+      }
+    },
+    {
+      "name": "Delete Task",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/tasks/1"
+      }
+    }
+  ]
+}
