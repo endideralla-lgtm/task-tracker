@@ -30,13 +30,15 @@ public class DataLoader {
             PasswordEncoder passwordEncoder) {
         return args -> {
             if (userRepository.count() == 0) {
+                User Endi = userRepository.save(new User("Endi", passwordEncoder.encode("myCustomPassword456")));
                 User alice = userRepository.save(new User("alice", passwordEncoder.encode(demoPassword)));
                 User bob = userRepository.save(new User("bob", passwordEncoder.encode(demoPassword)));
 
                 taskRepository.saveAll(List.of(
                     new Task("Alice's Monthly Report", "Prepare Q4 metrics", TaskStatus.IN_PROGRESS, Priority.HIGH, LocalDate.now().plusDays(2), alice),
                     new Task("Alice's Overdue Review", "Review pull requests", TaskStatus.TODO, Priority.MEDIUM, LocalDate.now().minusDays(2), alice),
-                    new Task("Bob's Secret Project", "Confidential roadmap", TaskStatus.TODO, Priority.HIGH, LocalDate.now().plusDays(5), bob)
+                    new Task("Bob's Secret Project", "Confidential roadmap", TaskStatus.TODO, Priority.HIGH, LocalDate.now().plusDays(5), bob),
+                    new Task("Endi's First Task", "Test login", TaskStatus.TODO, Priority.MEDIUM, LocalDate.now().plusDays(3), Endi)
                 ));
             }
         };
