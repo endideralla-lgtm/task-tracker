@@ -121,6 +121,24 @@
         .hidden {
             display: none;
         }
+
+        .status-group {
+            display: inline-flex;
+            gap: 0.25rem;
+        }
+
+        .status-btn {
+            cursor: pointer;
+            background: #fff;
+            border: 1px solid #bbb;
+        }
+
+        .status-btn.active {
+            background: #2c5282;
+            color: #fff;
+            border-color: #2c5282;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -179,12 +197,16 @@
         <div class="filter-bar">
             <input type="text" id="filter-q" placeholder="Search title or description..." oninput="onFilterChange()" />
 
-            <select id="filter-status" onchange="onFilterChange()">
-                <option value="">All Statuses</option>
-                <option value="TODO">TODO</option>
-                <option value="IN_PROGRESS">IN_PROGRESS</option>
-                <option value="DONE">DONE</option>
-            </select>
+            <div class="status-group" id="filter-status-group">
+                <button type="button" class="status-btn active" data-status=""
+                    onclick="setStatusFilter(this)">All</button>
+                <button type="button" class="status-btn" data-status="TODO"
+                    onclick="setStatusFilter(this)">TODO</button>
+                <button type="button" class="status-btn" data-status="IN_PROGRESS"
+                    onclick="setStatusFilter(this)">IN_PROGRESS</button>
+                <button type="button" class="status-btn" data-status="DONE"
+                    onclick="setStatusFilter(this)">DONE</button>
+            </div>
 
             <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
                 <input type="checkbox" id="filter-overdue" onchange="onFilterChange()" />
@@ -257,6 +279,14 @@
         let authHeader = null;
         let currentPage = 0;
         let selectedTaskId = null;
+        let selectedStatus = '';
+
+        function setStatusFilter(btn) {
+            document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedStatus = btn.dataset.status;
+            onFilterChange();
+        }
 
         async function login() {
             const username = document.getElementById('login-username').value.trim();
@@ -280,7 +310,6 @@
                 document.getElementById('login-error').textContent = 'Invalid username or password';
             }
         }
-
         function logout() {
             authHeader = null;
             selectedTaskId = null;
@@ -290,38 +319,32 @@
             document.getElementById('user-panel').classList.add('hidden');
             document.getElementById('app-content').classList.add('hidden');
         }
-
         function getNextStatus(current) {
             if (current === 'TODO') return 'IN_PROGRESS';
             if (current === 'IN_PROGRESS') return 'DONE';
             return null;
         }
-
         function onFilterChange() {
             currentPage = 0;
             loadTasks();
         }
-
         function changePage(delta) {
             currentPage = Math.max(0, currentPage + delta);
             loadTasks();
         }
-
         async function loadTasks() {
             const params = new URLSearchParams();
             const q = document.getElementById('filter-q').value.trim();
-            const status = document.getElementById('filter-status').value;
+            const status = selectedStatus;
             const overdue = document.getElementById('filter-overdue').checked;
             const sort = document.getElementById('filter-sort').value;
             const size = document.getElementById('page-size').value;
-
             if (q) params.append('q', q);
             if (status) params.append('status', status);
             if (overdue) params.append('overdue', 'true');
             params.append('page', currentPage);
             params.append('size', size);
             params.append('sort', sort);
-
             const response = await fetch(API_URL + '?' + params.toString(), {
                 headers: { 'Authorization': authHeader }
             });
@@ -331,7 +354,7 @@
             tasks.forEach(task => {
                 const nextStatus = getNextStatus(task.status);
                 const nextBtn = nextStatus
-                    ? `<button type="button" onclick="changeStatus(${task.id}, '${nextStatus}')">Move to ${nextStatus}</button>`
+                    ? <button type="button" onclick="changeStatus(${task.id}, '${nextStatus}')">Move to ${nextStatus}</button>
                     : '';
                 const row = document.createElement('tr');
                 if (task.overdue) {
@@ -341,16 +364,16 @@
                     ? (task.overdue ? task.dueDate + ' (OVERDUE)' : task.dueDate)
                     : '-';
                 row.innerHTML =
-                    '<td>' + task.id + '</td>' +
-                    '<td>' + escapeHtml(task.title) + '</td>' +
-                    '<td>' + task.priority + '</td>' +
-                    '<td>' + dueText + '</td>' +
-                    '<td>' + task.status + '</td>' +
-                    '<td class="actions">' +
-                    `<button type="button" onclick="openTaskDetail(${task.id})">Comments</button>` +
+                    '' + task.id + '' +
+                    '' + escapeHtml(task.title) + '' +
+                    '' + task.priority + '' +
+                    '' + dueText + '' +
+                    '' + task.status + '' +
+                    '' +
+                    <button type="button" onclick="openTaskDetail(${task.id})">Comments</button> +
                     nextBtn +
-                    `<button type="button" onclick="deleteTask(${task.id})">Delete</button>` +
-                    '</td>';
+                    <button type="button" onclick="deleteTask(${task.id})">Delete</button> +
+                    '';
                 tbody.appendChild(row);
             });
             const displayPage = pageData.totalPages === 0 ? 0 : pageData.page + 1;
@@ -390,12 +413,11 @@
                 const div = document.createElement('div');
                 div.className = 'comment-item';
                 div.innerHTML =
-                    '<div class="comment-meta">' + escapeHtml(c.authorUsername) + ' · ' +
-                    new Date(c.createdAt).toLocaleString() + '</div>' +
-                    '<div>' + escapeHtml(c.content) + '</div>';
+                    '' + escapeHtml(c.authorUsername) + ' · ' +
+                    new Date(c.createdAt).toLocaleString() + '' +
+                    '' + escapeHtml(c.content) + '';
                 list.appendChild(div);
             });
-
         }
         document.getElementById('comment-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -423,7 +445,10 @@
         }
         function resetFilters() {
             document.getElementById('filter-q').value = '';
-            document.getElementById('filter-status').value = '';
+            selectedStatus = '';
+            document.querySelectorAll('.status-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.status === '');
+            });
             document.getElementById('filter-overdue').checked = false;
             document.getElementById('filter-sort').value = 'createdAt,desc';
             document.getElementById('page-size').value = '10';
