@@ -118,8 +118,7 @@ public class TaskService {
     }
 
     private boolean isValidTransition(TaskStatus current, TaskStatus target) {
-        return (current == TaskStatus.TODO && target == TaskStatus.IN_PROGRESS)
-            || (current == TaskStatus.IN_PROGRESS && target == TaskStatus.DONE);
+        return current != target;
     }
 
     public void deleteTask(String username, Long id) {

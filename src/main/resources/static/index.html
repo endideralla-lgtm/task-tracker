@@ -359,10 +359,14 @@
             tbody.innerHTML = '';
 
             tasks.forEach(task => {
-                const nextStatus = getNextStatus(task.status);
-                const nextBtn = nextStatus
-                    ? `<button type="button" onclick="changeStatus(${task.id}, '${nextStatus}')">Move to ${nextStatus}</button>`
-                    : '';
+                const statusSelect = `
+                    <select onchange="changeStatus(${task.id}, this.value)">
+                        <option value="TODO" ${task.status === 'TODO' ? 'selected' : ''}>TODO</option>
+                        <option value="IN_PROGRESS" ${task.status === 'IN_PROGRESS' ? 'selected' : ''}>IN_PROGRESS</option>
+                        <option value="DONE" ${task.status === 'DONE' ? 'selected' : ''}>DONE</option>
+                    </select>
+                `;
+
                 const row = document.createElement('tr');
                 if (task.overdue) {
                     row.classList.add('overdue');
@@ -376,10 +380,9 @@
                     <td>${escapeHtml(task.title)}</td>
                     <td>${task.priority}</td>
                     <td>${dueText}</td>
-                    <td>${task.status}</td>
+                    <td>${statusSelect}</td>
                     <td class="actions">
                         <button type="button" onclick="openTaskDetail(${task.id})">Comments</button>
-                        ${nextBtn}
                         <button type="button" onclick="deleteTask(${task.id})">Delete</button>
                     </td>
                 `;
